@@ -115,5 +115,5 @@ checks:
   - name: docs viewer points at the documented source
     run: grep -q 'const REPO        = "smilinTux/skstacks"' docs.html && grep -q 'v1/ansible/optional/skbackup' docs.html
   - name: no em or en dashes in authored files
-    run: ! grep -rIl -e "$(printf '\xe2\x80\x94')" -e "$(printf '\xe2\x80\x93')" --exclude-dir=.git --exclude='*.architecture.html' --exclude='*.dataflow.html' --exclude='*.workflow.html' .
+    run: ! grep -rIl -e "$(printf '\xe2\x80\x94')" -e "$(printf '\xe2\x80\x93')" --exclude-dir=.git --exclude-dir=.sk-standards --exclude='*.architecture.html' --exclude='*.dataflow.html' --exclude='*.workflow.html' .
 -->
