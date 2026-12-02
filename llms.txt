@@ -1,0 +1,56 @@
+# skbackup
+
+> No backup is real until a restore is tested.
+
+skbackup is the backup layer of SKWorld's sovereign infrastructure stack. On servers it is an
+Ansible role in SKStacks (since v2.26.0) that turns the ZFS storage host behind a cluster into a
+self-checking backup machine with six tiers, each named by what it survives:
+
+1. sanoid ZFS snapshots of the data dataset (default 36 hourly, 30 daily, 8 weekly, 6 monthly),
+   plus a pre-deploy snapshot helper. Survives deletes, bad deploys and ransomware on NFS clients.
+2. Per-app copy from a frozen snapshot into a second pool on another disk, with daily, weekly and
+   monthly history. Survives losing the data disk.
+3. Database dump hooks before the freeze, with dump freshness checks.
+4. restic offsite, client-side encrypted and deduplicated, to S3, Backblaze B2, a REST server or
+   any restic backend, upload-capped, read from a snapshot mounted at a stable path. Survives
+   losing the site; does not survive losing the repository password.
+5. A monthly restore test from the OFFSITE copy: one app whole plus random sample files, sha256
+   compared with the exact snapshot each file came from. Any mismatch, or nothing compared, fails.
+6. Hourly staleness and health checks (snapshot 120 min, copy 26 h, offsite 36 h, dump freshness,
+   copy shrink, pool and thin-pool capacity, unreachable host) with keyed alerts and optional
+   Healthchecks-style pings.
+
+It is white-labelable for MSPs (one brand block, enforced by a brand-leak test), and the deploy
+fails closed on unsafe or incomplete configuration.
+
+Documented endpoint patterns, set up from the runbook (not yet an installer):
+- Windows laptop + WSL: one bucket per device with a key scoped to it, bucket lifecycle keeps
+  hidden (deleted) versions 30 days, client-side encryption, Windows profiles from a VSS snapshot
+  as SYSTEM via Task Scheduler with catch-up after sleep, WSL home backed up as the user,
+  retention 14 daily / 8 weekly / 12 monthly, prune only from a trusted server, staleness alert
+  after 36 h, restore test with hash compare.
+- Host secrets offsite: vault passwords, SSH/GPG keys and identity keys to their own restic
+  repository, tag-scoped forget, restore verified with restic dump and sha256.
+
+Not claimed: object lock / immutability, recovery without the repository password, protection of
+a same-site object store against losing the site.
+
+Planned, not shipped: skbackup-webui, an SSO-gated fleet backup dashboard (hosts by days grid,
+last run, duration, bytes added, snapshot counts, staleness, restore-test results) built from run
+records each host pushes, holding no repository passwords or write keys. Phase 1: self-hosted
+Healthchecks-style run pings.
+
+## Links
+
+- [Live site](https://skbackup.skworld.io)
+- [Documentation](https://skbackup.skworld.io/docs.html)
+- [Source code (SKStacks role)](https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup)
+- [Backup and retention standard](https://github.com/smilinTux/sk-standards/blob/main/standards/BACKUP_AND_RETENTION_STANDARD.md)
+
+## About smilinTux
+
+skbackup is part of the **smilinTux sovereign AI ecosystem**, a suite of open-source tools that give
+humans and AI agents infrastructure they can own and trust. No corporate clouds, no black-box SaaS
+middlemen. MIT License.
+
+Other ecosystem projects: [SKWorld](https://skworld.io), [SKStacks](https://skstacks.skworld.io), [skpatch](https://skpatch.skworld.io), [skaegis](https://skaegis.skworld.io), [sksec](https://sksec.skworld.io), [SKVault](https://skvault.skworld.io)

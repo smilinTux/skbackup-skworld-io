@@ -1,0 +1,247 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "skbackup Endpoint Pattern",
+    "subtitle": "a Windows laptop with WSL, backed up to its own bucket and proven by a restore",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "skbackup.workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "trigger",
+      "label": "Schedule"
+    },
+    {
+      "id": "windows",
+      "label": "Windows (SYSTEM)"
+    },
+    {
+      "id": "wsl",
+      "label": "WSL (user)"
+    },
+    {
+      "id": "bucket",
+      "label": "Per-device bucket"
+    },
+    {
+      "id": "server",
+      "label": "Trusted server"
+    }
+  ],
+  "phases": [
+    {
+      "id": "capture",
+      "label": "Capture",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "store",
+      "label": "Encrypt + store",
+      "fromCol": 2,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "keep",
+      "label": "Retain + prove",
+      "fromCol": 3,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "groups": [
+    {
+      "id": "lifecycle_group",
+      "label": "Deleted versions kept 30 days",
+      "lane": "bucket",
+      "fromCol": 3,
+      "toCol": 4,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "task",
+    "vss",
+    "restic_win",
+    "bucket_node",
+    "prune",
+    "restore_test"
+  ],
+  "nodes": [
+    {
+      "id": "task",
+      "lane": "trigger",
+      "col": 0,
+      "type": "backend",
+      "label": "Task Scheduler",
+      "sublabel": "daily, catch-up after sleep",
+      "width": 150
+    },
+    {
+      "id": "vss",
+      "lane": "windows",
+      "col": 1,
+      "type": "backend",
+      "label": "VSS snapshot",
+      "sublabel": "profiles, consistent",
+      "width": 150
+    },
+    {
+      "id": "restic_win",
+      "lane": "windows",
+      "col": 2,
+      "type": "security",
+      "label": "restic backup",
+      "sublabel": "client-side encrypted",
+      "width": 150
+    },
+    {
+      "id": "restic_wsl",
+      "lane": "wsl",
+      "col": 2,
+      "type": "security",
+      "label": "restic backup",
+      "sublabel": "WSL home, as the user",
+      "width": 150
+    },
+    {
+      "id": "bucket_node",
+      "lane": "bucket",
+      "col": 3,
+      "type": "cloud",
+      "label": "Device bucket",
+      "sublabel": "key scoped to this bucket",
+      "tag": "ciphertext",
+      "width": 150
+    },
+    {
+      "id": "lifecycle",
+      "lane": "bucket",
+      "col": 4,
+      "type": "security",
+      "label": "Lifecycle rule",
+      "sublabel": "hidden versions kept 30 d",
+      "width": 150
+    },
+    {
+      "id": "prune",
+      "lane": "server",
+      "col": 3,
+      "type": "backend",
+      "label": "forget + prune",
+      "sublabel": "14 d / 8 w / 12 m",
+      "width": 150
+    },
+    {
+      "id": "stale",
+      "lane": "server",
+      "col": 4,
+      "type": "messagebus",
+      "label": "Staleness alert",
+      "sublabel": "no snapshot in 36 h",
+      "width": 150
+    },
+    {
+      "id": "restore_test",
+      "lane": "server",
+      "col": 5,
+      "type": "security",
+      "label": "Restore test",
+      "sublabel": "hash compare",
+      "tag": "the proof",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "task-vss",
+      "from": "task",
+      "to": "vss",
+      "variant": "emphasis",
+      "label": "runs as SYSTEM"
+    },
+    {
+      "id": "task-wsl",
+      "from": "task",
+      "to": "restic_wsl",
+      "variant": "dashed",
+      "label": "runs as user"
+    },
+    {
+      "id": "vss-restic",
+      "from": "vss",
+      "to": "restic_win",
+      "variant": "emphasis"
+    },
+    {
+      "id": "win-bucket",
+      "from": "restic_win",
+      "to": "bucket_node",
+      "variant": "security",
+      "label": "encrypted"
+    },
+    {
+      "id": "wsl-bucket",
+      "from": "restic_wsl",
+      "to": "bucket_node",
+      "variant": "security"
+    },
+    {
+      "id": "bucket-lifecycle",
+      "from": "bucket_node",
+      "to": "lifecycle",
+      "variant": "dashed",
+      "label": "deletes become hidden"
+    },
+    {
+      "id": "bucket-prune",
+      "from": "bucket_node",
+      "to": "prune",
+      "variant": "emphasis",
+      "label": "prune key on server"
+    },
+    {
+      "id": "prune-restore",
+      "from": "prune",
+      "to": "restore_test",
+      "variant": "emphasis"
+    },
+    {
+      "id": "prune-stale",
+      "from": "prune",
+      "to": "stale",
+      "variant": "dashed",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Deleting is not erasing",
+      "items": [
+        "The device key reaches one bucket only",
+        "A delete only hides a file; the lifecycle keeps hidden versions 30 days"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Consistent captures",
+      "items": [
+        "Windows profiles come from a VSS snapshot, run as SYSTEM, caught up after sleep",
+        "The WSL home is backed up as its own user"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Proof, not hope",
+      "items": [
+        "Prune runs only from a trusted server",
+        "A restore with a hash compare is the evidence the backup works"
+      ]
+    }
+  ]
+}

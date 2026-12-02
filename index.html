@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>skbackup · Backups You Can Prove 🛟</title>
+  <meta name="description" content="skbackup is sovereign backup for the SKWorld stack: ZFS snapshots, per-app copies to a second disk, consistent database dumps, client-side encrypted restic offsite to a bucket you own, a monthly restore test that hashes what came back, and alerts the moment anything goes stale.">
+  <link rel="canonical" href="https://skbackup.skworld.io/">
+  <meta name="theme-color" content="#060b12">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="skbackup · SKWorld">
+  <meta property="og:title" content="skbackup · Backups You Can Prove">
+  <meta property="og:description" content="Snapshots, local copies, encrypted offsite and a monthly restore test that proves the copy is real. Your keys, your buckets, your hardware. Part of the SKWorld sovereign AI ecosystem.">
+  <meta property="og:url" content="https://skbackup.skworld.io/">
+  <meta property="og:image" content="https://skbackup.skworld.io/og.png">
+  <meta property="og:image:secure_url" content="https://skbackup.skworld.io/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="skbackup: no backup is real until a restore is tested">
+  <meta property="og:locale" content="en_US">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@smilinTux">
+  <meta name="twitter:creator" content="@smilinTux">
+  <meta name="twitter:title" content="skbackup · Backups You Can Prove">
+  <meta name="twitter:description" content="Snapshots, local copies, encrypted offsite and a monthly restore test that proves the copy is real. Your keys, your buckets, your hardware.">
+  <meta name="twitter:image" content="https://skbackup.skworld.io/og.png">
+  <meta name="twitter:image:alt" content="skbackup: no backup is real until a restore is tested">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛟</text></svg>">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://skworld.io/#org",
+        "name": "smilinTux",
+        "url": "https://skworld.io",
+        "sameAs": ["https://github.com/smilinTux"]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://skbackup.skworld.io/#website",
+        "url": "https://skbackup.skworld.io/",
+        "name": "skbackup",
+        "description": "Backups you can prove: snapshots, local copies, encrypted offsite, and a restore test that checks what came back.",
+        "publisher": {"@id": "https://skworld.io/#org"}
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://skbackup.skworld.io/#app",
+        "name": "skbackup",
+        "description": "Six-tier backup for sovereign infrastructure: sanoid ZFS snapshots, per-app copies to a second pool, database dump hooks, client-side encrypted restic offsite, a monthly restore test with sha256 comparison, and staleness alerts. Deployed with Ansible as part of SKStacks.",
+        "url": "https://skbackup.skworld.io/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Linux",
+        "codeRepository": "https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup",
+        "license": "https://opensource.org/licenses/MIT",
+        "isPartOf": {"@id": "https://skworld.io/#org"},
+        "publisher": {"@id": "https://skworld.io/#org"}
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root{--cyan:#22d3ee;--green:#34d399;--rose:#fb7185;--ink:#e8eef4;--muted:rgba(232,238,244,.72);--panel:rgba(34,211,238,.06);--line:rgba(34,211,238,.30);--bg:#060b12}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Inter',system-ui,sans-serif;background:radial-gradient(ellipse at top,#0b1d2b 0%,#060b12 60%);background-color:var(--bg);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    .wrap{max-width:1000px;margin:0 auto;padding:0 1.4rem}
+    .mono{font-family:'JetBrains Mono',monospace}
+    code{font-family:'JetBrains Mono',monospace;font-size:.88em;color:var(--green);overflow-wrap:anywhere}
+    .eyebrow{color:var(--cyan);letter-spacing:.18em;font-size:.8rem;text-transform:uppercase}
+    a{color:var(--green);text-decoration:none}
+    a:hover{color:#fff}
+    nav{border-bottom:1px solid rgba(34,211,238,.15);padding:1rem 0;position:sticky;top:0;background:var(--bg);z-index:10}
+    nav .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+    .nav-logo{font-family:'JetBrains Mono',monospace;font-weight:700;color:#fff;font-size:1rem;letter-spacing:.02em}
+    .nav-logo span{color:var(--cyan)}
+    .nav-links{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.85rem}
+    .nav-links a{color:var(--muted)}
+    .nav-links a:hover{color:var(--cyan)}
+    header{text-align:center;padding:4.5rem 0 2.6rem}
+    .icon{font-size:4rem;line-height:1}
+    h1{font-size:3.2rem;font-weight:800;letter-spacing:.03em;margin:.6rem 0 .2rem;background:linear-gradient(90deg,#fff,var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+    .tag{font-size:1.3rem;color:var(--cyan);font-weight:600;margin-top:.4rem}
+    .sub{color:var(--muted);font-size:1.1rem;max-width:700px;margin:1rem auto 0}
+    .badges{margin:1.8rem 0 0;display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+    .badge{border:1px solid var(--line);border-radius:999px;padding:.5rem 1.05rem;font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--cyan);background:var(--panel);transition:all .25s}
+    .badge:hover{border-color:var(--cyan);color:#fff}
+    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:2.4rem 0 0}
+    .stat{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1rem .9rem;background:rgba(255,255,255,.02);text-align:center}
+    .stat b{display:block;font-family:'JetBrains Mono',monospace;font-size:1.55rem;color:#fff;font-weight:600}
+    .stat span{font-size:.82rem;color:var(--muted)}
+    section{padding:2.6rem 0;border-top:1px solid rgba(255,255,255,.06)}
+    h2{font-size:1.7rem;color:#fff;margin-bottom:1rem;font-weight:700}
+    h2 .n{color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:1.1rem;margin-right:.5rem}
+    h3.sub-h{color:var(--cyan);font-size:1.15rem;margin:1.6rem 0 .6rem;font-weight:700}
+    p{color:var(--muted);margin-bottom:.9rem}
+    p strong,li strong{color:#fff}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin-top:1rem}
+    .card{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:1.2rem;background:rgba(255,255,255,.02)}
+    .card h3{color:var(--cyan);font-size:1.05rem;margin-bottom:.4rem}
+    .card p{font-size:.95rem;margin:0}
+    .flow{font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--green);background:rgba(52,211,153,.05);border:1px solid rgba(52,211,153,.2);border-radius:12px;padding:1rem 1.2rem;overflow-x:auto;white-space:pre;margin-top:.6rem}
+    .tablewrap{overflow-x:auto;margin-top:1rem}
+    table.spec{width:100%;border-collapse:collapse;font-size:.92rem;min-width:560px}
+    table.spec th,table.spec td{padding:.6rem .8rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+    table.spec th{color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em}
+    table.spec td{color:var(--muted)}
+    table.spec td strong{color:#fff}
+    td.ok{color:var(--green)}
+    td.no{color:var(--rose)}
+    .cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem}
+    .btn{border:1px solid var(--line);border-radius:10px;padding:.7rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.9rem;color:var(--cyan);background:var(--panel);transition:all .25s}
+    .btn:hover{border-color:var(--cyan);color:#fff}
+    .btn.bl{border-color:rgba(52,211,153,.35);color:var(--green)}
+    .btn.bl:hover{border-color:var(--green);color:#fff}
+    .callout{border:1px solid rgba(34,211,238,.45);background:linear-gradient(135deg,rgba(34,211,238,.1),rgba(52,211,153,.05));border-radius:16px;padding:1.6rem 1.8rem;margin-top:1.2rem}
+    .callout.warn{border-color:rgba(251,113,133,.45);background:linear-gradient(135deg,rgba(251,113,133,.08),rgba(34,211,238,.04))}
+    .callout h3{color:#fff;font-size:1.15rem;margin-bottom:.6rem}
+    .tag-pill{display:inline-block;background:var(--cyan);color:var(--bg);font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:.2rem .55rem;border-radius:999px;margin-right:.5rem;vertical-align:middle;letter-spacing:.04em}
+    .callout.warn .tag-pill{background:var(--rose)}
+    .callout ul,ul.plain{margin:.6rem 0 0 1.1rem;color:var(--muted)}
+    .callout li,ul.plain li{margin-bottom:.5rem}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem;margin-top:1rem}
+    .shot{border:1px solid rgba(255,255,255,.1);border-radius:12px;overflow:hidden;background:#05080d}
+    .shot img{width:100%;display:block}
+    .shot figcaption{padding:.65rem .85rem;font-size:.82rem;color:var(--muted);border-top:1px solid rgba(255,255,255,.07)}
+    .shot figcaption a{color:var(--cyan)}
+    .pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:.22rem .65rem;margin-left:.5rem;vertical-align:middle}
+    .pill.live{color:var(--green);background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.35)}
+    .pill.pattern{color:var(--cyan);background:var(--panel);border:1px solid var(--line)}
+    .pill.planned{color:var(--rose);background:rgba(251,113,133,.06);border:1px solid rgba(251,113,133,.35)}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.1rem;margin-top:1rem}
+    .panel{border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:1.4rem 1.5rem;background:rgba(255,255,255,.02)}
+    .panel h3{color:#fff;font-size:1.1rem;margin-bottom:.5rem}
+    .panel ul{margin:.4rem 0 0 1.1rem;color:var(--muted);font-size:.94rem}
+    .panel li{margin-bottom:.45rem}
+    .quote{font-size:1.25rem;color:#fff;font-weight:600;border-left:3px solid var(--cyan);padding:.4rem 0 .4rem 1.1rem;margin:1.2rem 0}
+    .grid-demo{display:grid;grid-template-columns:110px repeat(14,1fr);gap:3px;margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);align-items:center}
+    .grid-demo i{display:block;height:16px;border-radius:3px;background:rgba(52,211,153,.55)}
+    .grid-demo i.r{background:rgba(251,113,133,.75)}
+    .grid-demo i.s{background:rgba(255,255,255,.08)}
+    .demo-note{font-size:.8rem;color:var(--muted);margin-top:.5rem;font-style:italic}
+    footer{text-align:center;padding:3rem 0 2.5rem;color:rgba(255,255,255,.4);border-top:1px solid rgba(255,255,255,.06);margin-top:1rem}
+    footer .mono{font-size:.82rem}
+    .foot-links{display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:center;margin:1.2rem 0;font-size:.85rem}
+    .foot-links a{color:var(--muted)}
+    .foot-links a:hover{color:var(--cyan)}
+    @media(max-width:600px){h1{font-size:2.3rem}.icon{font-size:3rem}.nav-links{font-size:.76rem;gap:.7rem}.wrap{padding:0 1rem}.callout{padding:1.2rem}.grid-demo{grid-template-columns:70px repeat(14,1fr)}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="nav-logo" href="/">sk<span>backup</span></a>
+      <div class="nav-links">
+        <a href="#tiers">Tiers</a>
+        <a href="#night">A night</a>
+        <a href="#proof">Proof</a>
+        <a href="#endpoints">Endpoints</a>
+        <a href="#principles">Principles</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup" target="_blank" rel="noopener">Source</a>
+        <a href="https://skworld.io" target="_blank" rel="noopener">🐧 SKWorld</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <div class="icon">🛟</div>
+      <div class="mono eyebrow">skbackup · sovereign backup</div>
+      <h1>skbackup</h1>
+      <div class="tag">No backup is real until a restore is tested.</div>
+      <p class="sub">skbackup snapshots your data every hour, copies every app to a second disk every night, encrypts everything on your own machine before a single byte leaves it, ships it to a bucket you own, and then, once a month, pulls a piece back out of that bucket and checks it hash for hash against the original. If any of that stops happening, you hear about it within hours, not after the disk dies.</p>
+      <div class="badges">
+        <a class="badge" href="#tiers">🧱 Six tiers</a>
+        <a class="badge" href="#proof">🔬 Restore-tested</a>
+        <a class="badge" href="#endpoints">💻 Laptops too</a>
+        <a class="badge" href="#architecture">🗺️ Architecture</a>
+        <a class="badge" href="/docs.html">📚 Docs</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>6</b><span>tiers, each named by what it survives</span></div>
+        <div class="stat"><b>On-host</b><span>encryption, before upload</span></div>
+        <div class="stat"><b>1&times;/mo</b><span>restore from offsite, sha256-checked</span></div>
+        <div class="stat"><b>1&times;/hr</b><span>staleness check that pages</span></div>
+        <div class="stat"><b>1</b><span>playbook, every tier from one vault block</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section id="what">
+      <h2>What skbackup is</h2>
+      <p>skbackup is the backup layer of the SKWorld stack. On servers it is an Ansible role in <a href="https://github.com/smilinTux/skstacks" target="_blank" rel="noopener">SKStacks</a> (shipped since SKStacks v2.26.0) that turns the storage host behind a cluster into a self-checking backup machine. On laptops and other endpoints it is a set of documented patterns built on the same engine, restic, the same encryption and the same rule: you have not backed something up until you have restored it.</p>
+      <div class="grid">
+        <div class="card"><h3>Your keys, your buckets</h3><p>restic encrypts on your host before upload. The bucket holds ciphertext, the password lives in your vault, and no vendor ever holds your data in readable form.</p></div>
+        <div class="card"><h3>Frozen, never live</h3><p>Copies and uploads read a ZFS snapshot taken after the database dumps, so every app is captured at the same instant. No torn files from a copy that raced a write.</p></div>
+        <div class="card"><h3>Proven monthly</h3><p>A scheduled restore test reads back from the offsite copy and compares sha256 against the exact snapshot each file came from. Any mismatch, or nothing compared, is a failure.</p></div>
+        <div class="card"><h3>Loud when it is quiet</h3><p>An hourly check flags any tier that went stale, a pool filling up, a dump that stopped, a copy that suddenly shrank, or a host that stopped answering.</p></div>
+        <div class="card"><h3>Gentle on production</h3><p>Runs locally on the storage host at night, bandwidth capped and at idle I/O priority, with the cap chosen from measurement, not hope.</p></div>
+        <div class="card"><h3>Yours to rebrand</h3><p>Every name a customer sees comes from one brand block, and a test fails the build if a default brand string leaks through. Built for MSPs.</p></div>
+      </div>
+    </section>
+
+    <section id="tiers">
+      <h2><span class="n">§</span>Six tiers, named by what they survive</h2>
+      <p>Most backup pages list features. This one lists failures, because that is what a backup is for. Each tier exists to survive something the tier before it cannot. Every one is switched on or off per instance.</p>
+      <div class="tablewrap">
+        <table class="spec">
+          <tr><th>Tier</th><th>What it does</th><th>Survives</th><th>Does not survive</th></tr>
+          <tr><td><strong>1 · Snapshots</strong></td><td>sanoid snapshots the whole data dataset (36 hourly, 30 daily, 8 weekly, 6 monthly by default) plus a one-command pre-deploy snapshot.</td><td class="ok">Deletes, bad deploys, fat fingers, ransomware on NFS clients (clients cannot destroy snapshots)</td><td class="no">Losing the data disk or the box</td></tr>
+          <tr><td><strong>2 · Local copy</strong></td><td>Per-app copy from a frozen snapshot into a second pool on another disk, with its own daily, weekly and monthly history.</td><td class="ok">A dead or corrupt data disk, a bad rollback</td><td class="no">Losing the box</td></tr>
+          <tr><td><strong>3 · Dumps</strong></td><td>Database dump hooks run before the freeze, and every app's dump directory is checked for freshness.</td><td class="ok">Turns crash-consistent engine files into portable, testable dumps in every other tier</td><td>&nbsp;</td></tr>
+          <tr><td><strong>4 · Offsite</strong></td><td>restic, client-side encrypted and deduplicated, to S3, Backblaze B2, a REST server or any restic backend, upload-capped.</td><td class="ok">Losing the box, the building, the site</td><td class="no">Losing the repository password</td></tr>
+          <tr><td><strong>5 · Restore test</strong></td><td>Monthly: one app restored whole plus random sample files, from the offsite copy, sha256 against their source snapshot.</td><td class="ok">A backup that exists but cannot be restored</td><td>&nbsp;</td></tr>
+          <tr><td><strong>6 · Checks + alerts</strong></td><td>Hourly staleness and health checks, one keyed alert per finding, optional Healthchecks-style pings.</td><td class="ok">Silent failure of any tier above</td><td>&nbsp;</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:1rem">That "does not survive" column is deliberate. A backup product that cannot tell you what it does not cover is asking you to find out the hard way.</p>
+    </section>
+
+    <section id="night">
+      <h2><span class="n">§</span>One night on the storage host</h2>
+      <p>The defaults, all of them systemd timers you can move, and every step reading a frozen source rather than live files.</p>
+      <div class="flow">every hour   sanoid snapshots the data dataset                    [tier 1]
+:17          check: staleness, dumps, pools, shrink               [tier 6]
+
+05:30 sync   1. dump hooks write fresh DB dumps INTO the dataset  [tier 3]
+             2. dump freshness check (warns, never blocks)
+             3. one zfs snapshot freezes every app at one instant
+             4. rsync each app from that snapshot to the pool     [tier 2]
+                capped at 10000 KiB/s, idle I/O, 2 h per app
+             5. history snapshot per app, old ones pruned
+
+06:30 restic mount the newest snapshot READ-ONLY, stable path     [tier 4]
+             restic backup per set, encrypted on this host
+             --limit-upload 8000 KiB/s, long seeds resume next night
+
+Sun 13:00    restic forget --prune (7 daily, 4 weekly, 6 monthly)
+Sun 15:00    restic check on a data subset (when a subset is set)
+1st 14:00    restore test from OFFSITE, sha256 vs source          [tier 5]</div>
+      <div class="grid" style="margin-top:1.4rem">
+        <div class="card"><h3>Why a stable path</h3><p>restic finds its parent snapshot by path. Backing up <code>.zfs/snapshot/&lt;name&gt;</code>, which changes nightly, makes it re-read everything. skbackup mounts the snapshot at the same path every night, so a nightly run reads only what changed.</p></div>
+        <div class="card"><h3>Why a bandwidth cap</h3><p>Measured on a single-SSD NFS pool: a copy capped at 40000 KiB/s pushed an NFS write from a cluster node to 45 seconds. At 10000 KiB/s the worst probe was 1.4 s with every service healthy. The default is the second number.</p></div>
+        <div class="card"><h3>Why one hung app cannot sink the night</h3><p>Each app copy has a time budget. A stuck app is killed and the run moves on, so it cannot starve every app after it. A big first seed simply resumes on the next run.</p></div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <h2><span class="n">§</span>Proof, not hope</h2>
+      <p class="quote">"Succeeded" is not "restorable".</p>
+      <p>A green backup job tells you a program exited zero. It does not tell you the bytes in the bucket can become your files again. So skbackup asks the only question that matters, on a schedule, from the copy that matters most.</p>
+      <div class="callout">
+        <h3><span class="tag-pill">monthly</span>The restore test</h3>
+        <ul>
+          <li><strong>From the offsite copy.</strong> Not from the local pool, not from the live disk. From the encrypted bucket, the copy you would actually reach for after losing the box.</li>
+          <li><strong>One whole app plus a random sample.</strong> A chosen app is restored in full; random files are drawn from a large set (large sets are sampled, not restored whole).</li>
+          <li><strong>Hash for hash against the exact source.</strong> Each file's sha256 is compared with the same file in the ZFS snapshot it was backed up from. If that snapshot has expired, the live file is used only when size and modification time still match; otherwise the file counts as skipped, never as passed.</li>
+          <li><strong>Fail closed.</strong> Any mismatch is a failure. Nothing compared is also a failure. The report is written to disk and sent as an alert, info on pass, critical on fail.</li>
+        </ul>
+      </div>
+      <h3 class="sub-h">What gets watched every hour</h3>
+      <div class="tablewrap">
+        <table class="spec">
+          <tr><th>Check</th><th>Flags when</th></tr>
+          <tr><td><strong>Newest snapshot</strong></td><td>Older than 120 minutes</td></tr>
+          <tr><td><strong>Newest local copy, per app</strong></td><td>Older than 26 hours</td></tr>
+          <tr><td><strong>Last good offsite run, per set</strong></td><td>Older than 36 hours (a brand-new set gets a 7-day seed grace and reports PENDING, not STALE)</td></tr>
+          <tr><td><strong>Database dumps</strong></td><td>A dump directory has nothing newer than 26 hours, or a dump hook failed</td></tr>
+          <tr><td><strong>Copy shrink</strong></td><td>A copy lost more than half its size overnight: a source that emptied, or a run that deleted before it wrote</td></tr>
+          <tr><td><strong>Pools and thin pools</strong></td><td>A pool past 80 percent or not ONLINE; an LVM thin pool or volume under the backup pool filling up</td></tr>
+          <tr><td><strong>The host itself</strong></td><td>Run from a separate alert host over ssh, an unreachable storage host pages too</td></tr>
+        </table>
+      </div>
+      <p style="margin-top:1rem">Alerts go wherever you point them: a local log, any command (chat, mail, pager, webhook) with keyed de-duplication, and optional Healthchecks-style success and failure pings whose URL lives in its own root-only file and is never logged.</p>
+    </section>
+
+    <section id="restore">
+      <h2><span class="n">§</span>Restore, by failure</h2>
+      <p>Every tier comes with its restore path written down, because 3 a.m. is a bad time to work out the command.</p>
+      <div class="tablewrap">
+        <table class="spec">
+          <tr><th>You lost</th><th>Restore from</th><th>How</th></tr>
+          <tr><td><strong>A file, an app, a bad deploy</strong></td><td>Tier 1 snapshot</td><td>Copy out of <code>.zfs/snapshot/</code>, or clone the snapshot instantly for a big restore. Never roll back the shared dataset: that rolls back every app.</td></tr>
+          <tr><td><strong>The data disk</strong></td><td>Tier 2 copy</td><td>rsync the app's dated history snapshot back, throttled, with the app stopped.</td></tr>
+          <tr><td><strong>A database</strong></td><td>Tier 3 dump</td><td>Bring the dump directory back from any tier, then the database's own restore (<code>pg_restore</code>, <code>mysql &lt;</code>).</td></tr>
+          <tr><td><strong>The whole box</strong></td><td>Tier 4 offsite</td><td>On any machine with restic and the credentials: <code>restic snapshots</code>, then <code>restic restore</code> by set and path.</td></tr>
+          <tr><td><strong>Confidence</strong></td><td>Tier 5 report</td><td>The monthly rehearsal of tier 4. Read the report.</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="endpoints">
+      <h2><span class="n">§</span>Beyond the server: laptops and secrets</h2>
+      <p>Servers are only half of what you cannot afford to lose. The same engine and the same rules extend to the machines people actually work on, and to the keys that unlock everything else.</p>
+
+      <div class="callout warn">
+        <h3><span class="tag-pill">born from a failure</span>The Windows laptop + WSL pattern <span class="pill pattern">Documented pattern</span></h3>
+        <p>This one exists because a laptop drive died. Everything on it that was not somewhere else was gone. The pattern below is what we put in place so that it never costs anything again.</p>
+        <ul>
+          <li><strong>One bucket per device, one key per bucket.</strong> The laptop holds a key that can reach its own bucket and nothing else. Compromise one laptop and you have compromised one laptop.</li>
+          <li><strong>Deleting is not erasing.</strong> A delete through the backup path only hides a file, and the bucket's lifecycle keeps hidden versions for 30 days. Malware that wipes the repository from the laptop leaves recoverable history behind.</li>
+          <li><strong>Client-side encryption.</strong> restic encrypts on the laptop; the bucket provider stores ciphertext.</li>
+          <li><strong>Consistent Windows captures.</strong> Windows profiles are read from a VSS snapshot, run as SYSTEM by Task Scheduler, with catch-up after sleep so a closed lid does not mean a skipped day.</li>
+          <li><strong>The Linux side too.</strong> The WSL home is backed up as its own user.</li>
+          <li><strong>Retention: 14 daily, 8 weekly, 12 monthly.</strong> Pruning runs only from a trusted server, never from the laptop.</li>
+          <li><strong>Silence is an alert.</strong> No new snapshot in 36 hours raises a staleness alert.</li>
+          <li><strong>Proven by a restore.</strong> A restore test with a hash compare is the evidence it works, not the backup log.</li>
+        </ul>
+      </div>
+
+      <div class="callout" style="margin-top:1.1rem">
+        <h3><span class="tag-pill">keys to the kingdom</span>Host secrets offsite <span class="pill pattern">Documented pattern</span></h3>
+        <p>Vault passwords, SSH and GPG keys, identity keys: the small files that, if lost, lock you out of every other backup you have. They go offsite with restic to their own bucket, encrypted on the host.</p>
+        <ul>
+          <li><strong>Tag-scoped retention.</strong> <code>restic forget</code> runs per tag, so pruning one kind of secret never touches another.</li>
+          <li><strong>Verified byte for byte.</strong> The restore is checked with <code>restic dump</code> and sha256 against the source file.</li>
+          <li><strong>The one secret you keep offline.</strong> The repository password itself has an offline copy. A restic repository without its password is noise, by design.</li>
+        </ul>
+      </div>
+      <p style="margin-top:1rem">Honest status: these two are documented, supported patterns that you set up from the runbook today. The server tiers above are automated end to end by the Ansible role; the endpoint patterns are not yet an installer.</p>
+    </section>
+
+    <section id="principles">
+      <h2><span class="n">§</span>Principles</h2>
+      <div class="grid2">
+        <div class="panel">
+          <h3>🔑 Sovereignty</h3>
+          <ul>
+            <li>Encryption happens on your machine, with a password only you hold.</li>
+            <li>Any restic backend works: a public object store, your own S3-compatible store on another site, a REST server, a local path.</li>
+            <li>No agent phones home, no dashboard in someone else's cloud, no lock-in. Your backup is a restic repository any restic binary can read.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>3️⃣ 3-2-1, for real</h3>
+          <ul>
+            <li>Three copies: the live data, the second pool, the offsite bucket.</li>
+            <li>Two media: separate disks and pools, never a "backups" folder on the same disk (that protects against nothing that loses the disk).</li>
+            <li>One off the site: only an off-box copy survives a host that holds both the storage and every VM.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>🛡️ Least privilege, ransomware-aware</h3>
+          <ul>
+            <li>One bucket, one key scoped to it, never the account master key on a host.</li>
+            <li>NFS clients cannot destroy ZFS snapshots, so a compromised cluster node cannot erase tier 1.</li>
+            <li>Bucket lifecycle can keep deleted versions as an undo window (30 days on endpoints; on servers it is a cost trade-off you choose).</li>
+            <li>Pruning from a trusted host, not from the device being protected.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>📜 Everything as code</h3>
+          <ul>
+            <li>One Ansible playbook, one vault block, merged over documented defaults.</li>
+            <li>restic from the distribution, or (recommended) a pinned upstream release the deploy refuses to install unless its sha256 matches.</li>
+            <li>The deploy fails closed on unsafe names, missing passwords, unknown set kinds and leftover keys from the retired engine.</li>
+            <li>The engine is tested against a real local restic repository: copy, restore byte-exact, parent reuse, restore-test pass and mismatch.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>🧪 Restore is the product</h3>
+          <ul>
+            <li>Deploy step 5 of the runbook is "prove it before trusting it": copy one small app, compare counts, bytes and a sha256 sample, back it up twice and restore a file by hand.</li>
+            <li>Then the monthly restore test keeps proving it, unattended.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>🧭 Back up what you cannot regenerate</h3>
+          <ul>
+            <li>Config, secrets, TLS state, database dumps, mail, git, anything a person made: copy and offsite.</li>
+            <li>Thumbnails, caches, CI artifacts, search indexes, logs: skipped and rebuilt. A lean backup is one you can afford to keep deep history of.</li>
+            <li>One standard across servers, hypervisor storage hosts and Windows and WSL endpoints: the <a href="https://github.com/smilinTux/sk-standards/blob/main/standards/BACKUP_AND_RETENTION_STANDARD.md" target="_blank" rel="noopener">SKWorld backup and retention standard</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="lessons">
+      <h2><span class="n">§</span>Lessons paid for in production</h2>
+      <p>skbackup's defaults are not guesses. Each of these is in the engine because something went wrong first.</p>
+      <div class="grid">
+        <div class="card"><h3>The cap is the safety</h3><p>An unthrottled bulk copy once outran another service's health check and caused a long outage. Heavy I/O on a shared pool is a production change.</p></div>
+        <div class="card"><h3>Same disk is not a backup</h3><p>Copies into a folder on the NFS pool doubled the space used and protected against nothing that loses the disk. A snapshot gives the same safety instantly at zero I/O.</p></div>
+        <div class="card"><h3>S3 means AWS_*</h3><p>restic's S3 backend reads only the <code>AWS_*</code> credential names. B2 key names in an env file do nothing unless mapped, so skbackup maps them.</p></div>
+        <div class="card"><h3>Dumps drift</h3><p>A dump sidecar's schedule was measured drifting about 13 minutes a day until it crossed the backup slot. Pin dump schedules, keep the newest two, check freshness.</p></div>
+        <div class="card"><h3>Snapshots pin deleted data</h3><p>Decide what to do with legacy data before retention starts, or the space only comes back when the last monthly snapshot holding it expires.</p></div>
+        <div class="card"><h3>Config before package</h3><p>sanoid starts its timer on install. skbackup writes the snapshot policy first, so the timer never runs against a default it did not choose.</p></div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <h2><span class="n">§</span>What skbackup does not claim</h2>
+      <ul class="plain">
+        <li><strong>Lose the repository password, lose the offsite copy.</strong> There is no recovery path, by design. Keep an offline copy.</li>
+        <li><strong>The server engine needs ZFS</strong> on the storage host. Machines without ZFS are covered by the restic-only endpoint patterns, set up from the runbook.</li>
+        <li><strong>Tier 2 lives in the same box.</strong> It survives a dead disk, not a dead host. Only tier 4 leaves the building.</li>
+        <li><strong>A same-site object store protects against deletion, not against losing the site.</strong> Offsite means another site.</li>
+        <li><strong>Raw database files in a snapshot restore like a power cut.</strong> Dumps are what is portable and testable. A database on node-local storage is only covered by its dump.</li>
+        <li><strong>The restore test samples.</strong> It restores one app whole and a random sample of a large set. It proves the path works end to end every month; it is not a full read of every byte.</li>
+        <li><strong>No object lock is claimed.</strong> Ransomware resilience comes from snapshots NFS clients cannot touch, scoped keys and lifecycle-kept versions, not from immutable storage. A key that is allowed to delete file versions outright could still remove them; object lock is the stronger guarantee, and we do not claim it.</li>
+      </ul>
+    </section>
+
+    <section id="whitelabel">
+      <h2><span class="n">§</span>Ship it under your name</h2>
+      <p>skbackup follows the SKStacks vanity-layer pattern. One block in the vault renames the command, the install paths, the systemd units, the alert subjects, the report footer and the restic tags. The engine carries no brand string of its own, and a test renders the whole deploy in white-label mode and fails if any default brand string appears anywhere a customer could see it.</p>
+      <div class="flow">skbackup:
+  branding:
+    product_name: Acme Vault
+    short_name: acmevault
+    tagline: Your data, kept safe by Acme IT
+    alert_prefix: ACME-VAULT
+    report_footer: Acme IT managed backup service
+    contact: support@acme.example
+  unit_prefix: acme-
+
+# the host now has /usr/local/sbin/acmevault, acme-acmevault-sync.timer,
+# alerts "[ACME-VAULT] crit: ..." and reports signed by Acme IT</div>
+    </section>
+
+    <section id="start">
+      <h2><span class="n">§</span>Get started</h2>
+      <p>Put the storage host in an inventory group, create the second pool on a different disk, write the vault block, and run one playbook. The play never touches the cluster itself.</p>
+      <div class="flow">skbackup:
+  data_dataset: tank/data
+  copy:
+    enabled: true
+    target: backup/copies
+    apps: [{name: app-one, dump: database-dump}]
+  offsite:
+    enabled: true
+    repository: s3:https://s3.&lt;region&gt;.backblazeb2.com/&lt;your-bucket&gt;
+    password: "{{ from your vault }}"
+    sets: [{name: apps, kind: apps}]
+  restore_test: {enabled: true, app: app-one}
+
+ansible-playbook -i &lt;inventory&gt; \
+  v1/ansible/optional/skbackup/deploy_skbackup-prod.yml \
+  --vault-password-file &lt;file&gt; -e skbackup_hosts=&lt;storage group&gt;
+
+skbackup status     # what is configured, and when each tier last succeeded
+skbackup check      # OK / STALE / WARN / PENDING, one line per check</div>
+      <div class="cta">
+        <a class="btn" href="/docs.html">Read the full docs</a>
+        <a class="btn bl" href="https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup" target="_blank" rel="noopener">skbackup in SKStacks</a>
+        <a class="btn bl" href="https://github.com/smilinTux/sk-standards/blob/main/standards/BACKUP_AND_RETENTION_STANDARD.md" target="_blank" rel="noopener">The backup standard</a>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2><span class="n">§</span>Architecture: three ways to read it</h2>
+      <p>Each diagram is a standalone, self-contained HTML page: explorable, with motion and a dark/light toggle. They open in a new tab.</p>
+      <div class="gallery">
+        <figure class="shot">
+          <img src="img/diagram-architecture.png" alt="skbackup component map: cluster nodes write to the ZFS data dataset on the storage host; sanoid snapshots it, dump hooks write into it, the per-app copy reads a frozen snapshot into a backup pool, restic uploads an encrypted copy to an offsite bucket, and a restore test and hourly check prove and watch it" loading="lazy">
+          <figcaption><span class="pill live">Interactive</span> Component map with trust boundaries. <a href="diagrams/skbackup.architecture.html" target="_blank" rel="noopener">Open ↗</a></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/diagram-dataflow.png" alt="skbackup data flow: dump, freeze, copy and encrypt, store, prove, with sensitivity labels showing that only ciphertext leaves the host" loading="lazy">
+          <figcaption><span class="pill live">Interactive</span> One night, sensitivity labelled. <a href="diagrams/skbackup.dataflow.html" target="_blank" rel="noopener">Open ↗</a></figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="img/diagram-workflow.png" alt="skbackup endpoint pattern: Task Scheduler runs a VSS snapshot and restic as SYSTEM and restic in WSL as the user, both into a per-device bucket with a 30-day lifecycle; a trusted server prunes, alerts on staleness and runs the restore test" loading="lazy">
+          <figcaption><span class="pill pattern">Interactive</span> The laptop + WSL pattern. <a href="diagrams/skbackup.workflow.html" target="_blank" rel="noopener">Open ↗</a></figcaption>
+        </figure>
+      </div>
+      <p style="margin-top:1.4rem">A plain Mermaid version of the component map, which renders directly on GitHub, lives in the <a href="https://github.com/smilinTux/skbackup-skworld-io#component-map" target="_blank" rel="noopener">repository README</a>.</p>
+    </section>
+
+    <section id="roadmap">
+      <h2><span class="n">§</span>Roadmap: skbackup-webui <span class="pill planned">Planned, not shipped</span></h2>
+      <p>Today every host knows its own backup health and pages when it slips. Next is seeing the whole fleet at once: a backup dashboard behind SSO that answers "is everything backed up?" in one glance.</p>
+      <div class="grid-demo" aria-label="Illustration of the planned dashboard grid: hosts by days, green and red runs">
+        <span>server-a</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <span>server-b</span><i></i><i></i><i></i><i></i><i></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <span>laptop-1</span><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i class="s"></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <span>secrets</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <p class="demo-note">Illustration only: a mock-up of the planned grid, not live data.</p>
+      <div class="grid" style="margin-top:1.2rem">
+        <div class="card"><h3>Hosts by days</h3><p>A grid of green and red runs per host per day, with last run, duration, bytes added, snapshot counts and staleness at a glance.</p></div>
+        <div class="card"><h3>Restore results first-class</h3><p>Every restore test result on the same screen as the backups it proves.</p></div>
+        <div class="card"><h3>Nothing worth stealing</h3><p>Built from run records each host pushes. No repository passwords and no write keys ever live on the dashboard.</p></div>
+        <div class="card"><h3>Phase 1: run pings</h3><p>Self-hosted Healthchecks-style pings, building on the success and failure pings the engine can already send.</p></div>
+      </div>
+    </section>
+
+    <section id="family">
+      <h2>Part of the ecosystem</h2>
+      <p>skbackup keeps what <a href="https://skstacks.skworld.io" target="_blank" rel="noopener">SKStacks</a> runs recoverable, <a href="https://skpatch.skworld.io" target="_blank" rel="noopener">skpatch</a> keeps it current, and <a href="https://skaegis.skworld.io" target="_blank" rel="noopener">skaegis</a> and <a href="https://sksec.skworld.io" target="_blank" rel="noopener">sksec</a> keep it defended. Secrets live in <a href="https://skvault.skworld.io" target="_blank" rel="noopener">SKVault</a>. All part of <a href="https://skworld.io" target="_blank" rel="noopener">SKWorld</a>, the sovereign AI ecosystem where you own the whole stack, from silicon to soul.</p>
+      <div class="cta">
+        <a class="btn bl" href="https://skworld.io" target="_blank" rel="noopener">🐧 Explore SKWorld</a>
+        <a class="btn bl" href="https://skstacks.skworld.io" target="_blank" rel="noopener">🧱 Meet SKStacks</a>
+        <a class="btn bl" href="https://skpatch.skworld.io" target="_blank" rel="noopener">🩹 Meet skpatch</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <div class="tag" style="font-size:1.05rem">No backup is real until a restore is tested.</div>
+      <div class="foot-links">
+        <a href="https://skworld.io" target="_blank" rel="noopener">SKWorld</a>
+        <a href="https://skstacks.skworld.io" target="_blank" rel="noopener">SKStacks</a>
+        <a href="https://skpatch.skworld.io" target="_blank" rel="noopener">skpatch</a>
+        <a href="https://skaegis.skworld.io" target="_blank" rel="noopener">skaegis</a>
+        <a href="https://skvault.skworld.io" target="_blank" rel="noopener">SKVault</a>
+        <a href="/docs.html">Docs</a>
+      </div>
+      <p class="mono" style="margin-top:.6rem">part of the SKWorld sovereign AI ecosystem 🐧 · built by <a href="https://github.com/smilinTux" target="_blank" rel="noopener">smilinTux</a> · <a href="https://github.com/smilinTux/skbackup-skworld-io/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></p>
+    </div>
+  </footer>
+</body>
+</html>

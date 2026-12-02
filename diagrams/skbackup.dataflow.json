@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "skbackup Data Flow",
+    "subtitle": "one night on the storage host: dump, freeze, copy, encrypt, upload, prove",
+    "output": "skbackup.dataflow.html",
+    "viewBox": [
+      1080,
+      600
+    ],
+    "animation": "trace",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Dump"
+    },
+    {
+      "label": "Freeze"
+    },
+    {
+      "label": "Copy + Encrypt"
+    },
+    {
+      "label": "Store"
+    },
+    {
+      "label": "Prove"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "apps",
+      "type": "backend",
+      "label": "App Data",
+      "sublabel": "live NFS dataset",
+      "stage": 0,
+      "row": 1,
+      "tag": "source"
+    },
+    {
+      "id": "hooks",
+      "type": "backend",
+      "label": "Dump Hooks",
+      "sublabel": "pg_dump and friends",
+      "stage": 0,
+      "row": 0,
+      "tag": "secrets inside"
+    },
+    {
+      "id": "snapshot",
+      "type": "database",
+      "label": "ZFS Snapshot",
+      "sublabel": "all apps, one instant",
+      "stage": 1,
+      "row": 1,
+      "tag": "read-only"
+    },
+    {
+      "id": "copy",
+      "type": "backend",
+      "label": "Per-app Copy",
+      "sublabel": "rsync, bandwidth capped",
+      "stage": 2,
+      "row": 2,
+      "tag": "local"
+    },
+    {
+      "id": "pool",
+      "type": "database",
+      "label": "Backup Pool",
+      "sublabel": "second disk, root-only",
+      "stage": 3,
+      "row": 2,
+      "tag": "local"
+    },
+    {
+      "id": "restic",
+      "type": "security",
+      "label": "restic",
+      "sublabel": "encrypt + dedup on host",
+      "stage": 2,
+      "row": 1,
+      "tag": "key stays home"
+    },
+    {
+      "id": "bucket",
+      "type": "cloud",
+      "label": "Offsite Bucket",
+      "sublabel": "ciphertext only",
+      "stage": 3,
+      "row": 1,
+      "tag": "another site"
+    },
+    {
+      "id": "restore",
+      "type": "security",
+      "label": "Restore Test",
+      "sublabel": "sha256 vs snapshot",
+      "stage": 4,
+      "row": 1,
+      "tag": "monthly"
+    },
+    {
+      "id": "alerts",
+      "type": "messagebus",
+      "label": "Check + Alerts",
+      "sublabel": "staleness, pool health",
+      "stage": 4,
+      "row": 0,
+      "tag": "hourly"
+    }
+  ],
+  "flows": [
+    {
+      "id": "hooks-snapshot",
+      "from": "hooks",
+      "to": "snapshot",
+      "label": "dumps, inside the dataset",
+      "classification": "sensitive: DB contents",
+      "variant": "default",
+      "toSide": "top"
+    },
+    {
+      "id": "apps-snapshot",
+      "from": "apps",
+      "to": "snapshot",
+      "label": "zfs snapshot",
+      "classification": "sensitive, at rest on host",
+      "variant": "emphasis"
+    },
+    {
+      "id": "snapshot-copy",
+      "from": "snapshot",
+      "to": "copy",
+      "label": "frozen tree",
+      "classification": "sensitive",
+      "variant": "emphasis",
+      "fromSide": "bottom"
+    },
+    {
+      "id": "copy-pool",
+      "from": "copy",
+      "to": "pool",
+      "label": "daily history",
+      "classification": "sensitive, root-only",
+      "variant": "default"
+    },
+    {
+      "id": "snapshot-restic",
+      "from": "snapshot",
+      "to": "restic",
+      "label": "stable mount",
+      "classification": "sensitive",
+      "variant": "default"
+    },
+    {
+      "id": "restic-bucket",
+      "from": "restic",
+      "to": "bucket",
+      "label": "encrypted packs",
+      "classification": "ciphertext",
+      "variant": "security"
+    },
+    {
+      "id": "bucket-restore",
+      "from": "bucket",
+      "to": "restore",
+      "label": "restore sample",
+      "classification": "ciphertext in transit",
+      "variant": "dashed"
+    },
+    {
+      "id": "restic-alerts",
+      "from": "restic",
+      "to": "alerts",
+      "label": "last-ok stamps",
+      "classification": "metadata only",
+      "variant": "dashed",
+      "fromSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Primary path",
+      "items": [
+        "Dumps land inside the dataset first, then one snapshot freezes every app at once",
+        "Copy and upload both read the frozen snapshot, never the live tree"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Sensitivity",
+      "items": [
+        "Config dirs and dumps hold secrets: the copy pool is root-only",
+        "Nothing leaves the host until restic has encrypted it"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Proof closes the loop",
+      "items": [
+        "The restore test reads back from the bucket and hashes against the source snapshot",
+        "Hourly checks page on anything stale, including an unreachable host"
+      ]
+    }
+  ]
+}

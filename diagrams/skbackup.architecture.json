@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "skbackup Component Map",
+    "subtitle": "Six tiers on the storage host, one encrypted copy off the box, one restore test that proves it",
+    "output": "skbackup.architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "nodes",
+      "type": "external",
+      "label": "Cluster Nodes",
+      "sublabel": "NFS clients, read + write",
+      "pos": [
+        40,
+        300
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "Data Dataset",
+      "sublabel": "ZFS, the live NFS export",
+      "pos": [
+        300,
+        300
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "tag": "source"
+    },
+    {
+      "id": "sanoid",
+      "type": "backend",
+      "label": "sanoid",
+      "sublabel": "tier 1 snapshots",
+      "pos": [
+        300,
+        120
+      ],
+      "size": [
+        160,
+        64
+      ],
+      "tag": "hourly"
+    },
+    {
+      "id": "hooks",
+      "type": "backend",
+      "label": "Dump Hooks",
+      "sublabel": "tier 3, before the freeze",
+      "pos": [
+        300,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "copy",
+      "type": "backend",
+      "label": "Per-app Copy",
+      "sublabel": "tier 2, from a frozen snapshot",
+      "pos": [
+        580,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "tag": "05:30"
+    },
+    {
+      "id": "pool",
+      "type": "database",
+      "label": "Backup Pool",
+      "sublabel": "second disk, daily/weekly/monthly",
+      "pos": [
+        580,
+        480
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "restic",
+      "type": "backend",
+      "label": "restic",
+      "sublabel": "tier 4, client-side encrypted",
+      "pos": [
+        860,
+        300
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "tag": "06:30"
+    },
+    {
+      "id": "offsite",
+      "type": "cloud",
+      "label": "Offsite Bucket",
+      "sublabel": "S3 / B2 / any restic backend",
+      "pos": [
+        1140,
+        300
+      ],
+      "size": [
+        190,
+        64
+      ]
+    },
+    {
+      "id": "restore",
+      "type": "security",
+      "label": "Restore Test",
+      "sublabel": "tier 5, monthly, sha256",
+      "pos": [
+        1140,
+        480
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "check",
+      "type": "messagebus",
+      "label": "Check + Alerts",
+      "sublabel": "tier 6, hourly staleness",
+      "pos": [
+        860,
+        120
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "alerthost",
+      "type": "external",
+      "label": "Alert Channel",
+      "sublabel": "chat, pager, healthchecks",
+      "pos": [
+        1140,
+        120
+      ],
+      "size": [
+        180,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Storage host",
+      "wraps": [
+        "data",
+        "sanoid",
+        "hooks",
+        "copy",
+        "pool",
+        "restic",
+        "check"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Off the box: encrypted before it leaves",
+      "wraps": [
+        "offsite",
+        "restore"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "nfs-io",
+      "from": "nodes",
+      "to": "data",
+      "label": "NFS read/write",
+      "variant": "default"
+    },
+    {
+      "id": "snap",
+      "from": "sanoid",
+      "to": "data",
+      "label": "autosnap",
+      "variant": "dashed"
+    },
+    {
+      "id": "dumps",
+      "from": "hooks",
+      "to": "data",
+      "label": "dumps land inside",
+      "variant": "dashed"
+    },
+    {
+      "id": "freeze",
+      "from": "data",
+      "to": "copy",
+      "label": "frozen snapshot",
+      "variant": "emphasis"
+    },
+    {
+      "id": "history",
+      "from": "copy",
+      "to": "pool",
+      "label": "rsync, capped",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mount",
+      "from": "sanoid",
+      "to": "restic",
+      "label": "newest snapshot, stable mount",
+      "variant": "default"
+    },
+    {
+      "id": "upload",
+      "from": "restic",
+      "to": "offsite",
+      "label": "encrypted, deduplicated",
+      "variant": "security"
+    },
+    {
+      "id": "prove",
+      "from": "offsite",
+      "to": "restore",
+      "label": "restore + compare",
+      "variant": "emphasis"
+    },
+    {
+      "id": "watch",
+      "from": "check",
+      "to": "alerthost",
+      "label": "STALE / WARN",
+      "variant": "security"
+    },
+    {
+      "id": "stamps",
+      "from": "restic",
+      "to": "check",
+      "label": "last-ok stamps",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Frozen, never live",
+      "items": [
+        "Copies and uploads read a snapshot taken after the dump hooks, so every app is captured at one instant",
+        "restic reads the snapshot at the same mount path every night, so dedup finds its parent"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Encrypted before it leaves",
+      "items": [
+        "restic encrypts on the storage host; the bucket only ever holds ciphertext",
+        "One bucket, one key scoped to it, never the account master key"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Proven, not assumed",
+      "items": [
+        "A monthly restore test reads the OFFSITE copy and compares sha256 with the exact snapshot it came from",
+        "An hourly check pages when any tier goes stale"
+      ]
+    }
+  ]
+}

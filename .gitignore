@@ -1,0 +1,4 @@
+.DS_Store
+diagrams/*.finalize*.json
+diagrams/*.delivery.json
+diagrams/*.browser-check.json

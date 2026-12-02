@@ -1,0 +1,7 @@
+name: docs-check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  docs:
+    uses: smilinTux/sk-standards/.github/workflows/docs-check.yml@5739f753f1a7cb5196b6d5f257453660f3516dfc

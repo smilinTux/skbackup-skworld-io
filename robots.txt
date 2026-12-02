@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://skbackup.skworld.io/sitemap.xml
