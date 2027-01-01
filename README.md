@@ -8,7 +8,8 @@ skbackup is the backup layer of the SKWorld stack: sanoid ZFS snapshots, per-app
 second pool, database dump hooks, client-side encrypted restic offsite, a monthly restore test that
 compares sha256 against the exact snapshot each file came from, and hourly staleness alerts. Its
 implementation lives in [smilinTux/skstacks](https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup),
-which is the source of truth every claim on this site is grounded in.
+which is the source of truth for every claim about the storage host on this site. The fleet dashboard is our
+build of Arkeep, documented in [smilinTux/arkeep](https://github.com/smilinTux/arkeep/tree/sk/release-8).
 
 ## Quickstart
 
@@ -93,6 +94,7 @@ never copied into this repo, so they cannot drift from the code.
 ## Related projects / See also
 
 - ⬆️ **Depends on:** [skstacks](https://github.com/smilinTux/skstacks) - the skbackup Ansible role and engine this site describes.
+- ⬆️ **Depends on:** [arkeep, our build](https://github.com/smilinTux/arkeep/tree/sk/release-8) - the fleet dashboard this site shows.
 - ↔️ **Sibling:** [skpatch-skworld-io](https://github.com/smilinTux/skpatch-skworld-io) - the site this one mirrors in structure and tooling.
 - ⬇️ **Used by:** [skworld-io](https://github.com/smilinTux/skworld-io) - the apex site lists skbackup in its Infrastructure layer.
 - 📐 **Standards:** [sk-standards](https://github.com/smilinTux/sk-standards) - backup and retention, repo doc, docs freshness, Archify diagrams.

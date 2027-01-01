@@ -5,6 +5,13 @@ This is a static site with no versions; entries are dated.
 
 ## [Unreleased]
 
+## 2026-12-31
+
+### Added
+
+- Section on the fleet dashboard, with screenshots of a demo and links to its source and docs. It
+  replaces the roadmap entry for skbackup-webui, which this covers.
+
 ## 2026-12-02
 
 ### Added
