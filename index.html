@@ -146,17 +146,13 @@
     .panel ul{margin:.4rem 0 0 1.1rem;color:var(--muted);font-size:.94rem}
     .panel li{margin-bottom:.45rem}
     .quote{font-size:1.25rem;color:#fff;font-weight:600;border-left:3px solid var(--cyan);padding:.4rem 0 .4rem 1.1rem;margin:1.2rem 0}
-    .grid-demo{display:grid;grid-template-columns:110px repeat(14,1fr);gap:3px;margin-top:1rem;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--muted);align-items:center}
-    .grid-demo i{display:block;height:16px;border-radius:3px;background:rgba(52,211,153,.55)}
-    .grid-demo i.r{background:rgba(251,113,133,.75)}
-    .grid-demo i.s{background:rgba(255,255,255,.08)}
     .demo-note{font-size:.8rem;color:var(--muted);margin-top:.5rem;font-style:italic}
     footer{text-align:center;padding:3rem 0 2.5rem;color:rgba(255,255,255,.4);border-top:1px solid rgba(255,255,255,.06);margin-top:1rem}
     footer .mono{font-size:.82rem}
     .foot-links{display:flex;gap:1.4rem;flex-wrap:wrap;justify-content:center;margin:1.2rem 0;font-size:.85rem}
     .foot-links a{color:var(--muted)}
     .foot-links a:hover{color:var(--cyan)}
-    @media(max-width:600px){h1{font-size:2.3rem}.icon{font-size:3rem}.nav-links{font-size:.76rem;gap:.7rem}.wrap{padding:0 1rem}.callout{padding:1.2rem}.grid-demo{grid-template-columns:70px repeat(14,1fr)}}
+    @media(max-width:600px){h1{font-size:2.3rem}.icon{font-size:3rem}.nav-links{font-size:.76rem;gap:.7rem}.wrap{padding:0 1rem}.callout{padding:1.2rem}}
   </style>
 </head>
 <body>
@@ -168,9 +164,9 @@
         <a href="#night">A night</a>
         <a href="#proof">Proof</a>
         <a href="#endpoints">Endpoints</a>
+        <a href="#dashboard">Dashboard</a>
         <a href="#principles">Principles</a>
         <a href="#architecture">Architecture</a>
-        <a href="#roadmap">Roadmap</a>
         <a href="/docs.html">Docs</a>
         <a href="https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup" target="_blank" rel="noopener">Source</a>
         <a href="https://skworld.io" target="_blank" rel="noopener">🐧 SKWorld</a>
@@ -189,6 +185,7 @@
         <a class="badge" href="#tiers">🧱 Six tiers</a>
         <a class="badge" href="#proof">🔬 Restore-tested</a>
         <a class="badge" href="#endpoints">💻 Laptops too</a>
+        <a class="badge" href="#dashboard">📊 Fleet dashboard</a>
         <a class="badge" href="#architecture">🗺️ Architecture</a>
         <a class="badge" href="/docs.html">📚 Docs</a>
       </div>
@@ -333,6 +330,39 @@ Sun 15:00    restic check on a data subset (when a subset is set)
         </ul>
       </div>
       <p style="margin-top:1rem">Honest status: these two are documented, supported patterns that you set up from the runbook today. The server tiers above are automated end to end by the Ansible role; the endpoint patterns are not yet an installer.</p>
+    </section>
+
+    <section id="dashboard">
+      <h2><span class="n">§</span>The fleet dashboard <span class="pill live">In use</span></h2>
+      <p>The storage host looks after its own data. Everything else, your servers, workstations and laptops, runs a small agent that reports to one server. Open one page and see if every machine is backed up, which one is late, and restore a file from any of them.</p>
+      <p>We did not write this from zero. It is our build of <a href="https://github.com/arkeep-io/arkeep" target="_blank" rel="noopener">Arkeep</a>, an open source backup manager by Filippo Crotti and contributors, with our features on top. We send those back to Arkeep, and many are already in its official release.</p>
+      <div class="gallery">
+        <figure class="shot">
+          <a href="img/dashboard.png"><img src="img/dashboard.png" alt="skbackup dashboard: what needs attention first, then every machine and destination" loading="lazy"></a>
+          <figcaption>Is everything backed up? Machines that need you come first.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="img/unusual.png"><img src="img/unusual.png" alt="Comparison of an unusual backup with the one before it: all 293 files were modified" loading="lazy"></a>
+          <figcaption>A backup that suddenly looks very different stops the cleaning up until you have looked.</figcaption>
+        </figure>
+        <figure class="shot">
+          <a href="img/restore.png"><img src="img/restore.png" alt="The review step of the restore wizard with the files it would write" loading="lazy"></a>
+          <figcaption>Restore shows what it would do before it does it.</figcaption>
+        </figure>
+      </div>
+      <p class="demo-note">Screenshots of a demo with invented machines and random files.</p>
+      <div class="grid" style="margin-top:1.2rem">
+        <div class="card"><h3>Late is a failure too</h3><p>A backup that never started is reported, once when it is late and once when it is fine again.</p></div>
+        <div class="card"><h3>Two keys per bucket</h3><p>Machines can get a key that only backs up. The key that deletes stays on one trusted machine.</p></div>
+        <div class="card"><h3>Survives its own loss</h3><p>The server backs itself up, and a recovery kit opens every repository with plain restic.</p></div>
+        <div class="card"><h3>Ready for AI agents</h3><p>It describes its own API, and a token can be limited to reading or to running jobs.</p></div>
+      </div>
+      <p style="margin-top:1rem"><strong>Worth knowing:</strong> the server holds every repository password, encrypted with one key. Protect that server. Automatic restore tests are being built with Arkeep and are <span class="pill planned" style="margin-left:0">Planned</span> here. Until then the monthly restore test above covers the storage host only.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/smilinTux/arkeep/blob/sk/release-8/docs/skbackup/features.md" target="_blank" rel="noopener">All features in pictures</a>
+        <a class="btn bl" href="https://github.com/smilinTux/arkeep/blob/sk/release-8/docs/skbackup/setup.md" target="_blank" rel="noopener">Set it up</a>
+        <a class="btn bl" href="https://github.com/smilinTux/arkeep/blob/sk/release-8/docs/skbackup/upstream.md" target="_blank" rel="noopener">What went back to Arkeep</a>
+      </div>
     </section>
 
     <section id="principles">
@@ -480,24 +510,6 @@ skbackup check      # OK / STALE / WARN / PENDING, one line per check</div>
         </figure>
       </div>
       <p style="margin-top:1.4rem">A plain Mermaid version of the component map, which renders directly on GitHub, lives in the <a href="https://github.com/smilinTux/skbackup-skworld-io#component-map" target="_blank" rel="noopener">repository README</a>.</p>
-    </section>
-
-    <section id="roadmap">
-      <h2><span class="n">§</span>Roadmap: skbackup-webui <span class="pill planned">Planned, not shipped</span></h2>
-      <p>Today every host knows its own backup health and pages when it slips. Next is seeing the whole fleet at once: a backup dashboard behind SSO that answers "is everything backed up?" in one glance.</p>
-      <div class="grid-demo" aria-label="Illustration of the planned dashboard grid: hosts by days, green and red runs">
-        <span>server-a</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <span>server-b</span><i></i><i></i><i></i><i></i><i></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <span>laptop-1</span><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i class="s"></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        <span>secrets</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      </div>
-      <p class="demo-note">Illustration only: a mock-up of the planned grid, not live data.</p>
-      <div class="grid" style="margin-top:1.2rem">
-        <div class="card"><h3>Hosts by days</h3><p>A grid of green and red runs per host per day, with last run, duration, bytes added, snapshot counts and staleness at a glance.</p></div>
-        <div class="card"><h3>Restore results first-class</h3><p>Every restore test result on the same screen as the backups it proves.</p></div>
-        <div class="card"><h3>Nothing worth stealing</h3><p>Built from run records each host pushes. No repository passwords and no write keys ever live on the dashboard.</p></div>
-        <div class="card"><h3>Phase 1: run pings</h3><p>Self-hosted Healthchecks-style pings, building on the success and failure pings the engine can already send.</p></div>
-      </div>
     </section>
 
     <section id="family">

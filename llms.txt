@@ -35,16 +35,19 @@ Documented endpoint patterns, set up from the runbook (not yet an installer):
 Not claimed: object lock / immutability, recovery without the repository password, protection of
 a same-site object store against losing the site.
 
-Planned, not shipped: skbackup-webui, an SSO-gated fleet backup dashboard (hosts by days grid,
-last run, duration, bytes added, snapshot counts, staleness, restore-test results) built from run
-records each host pushes, holding no repository passwords or write keys. Phase 1: self-hosted
-Healthchecks-style run pings.
+Fleet dashboard, in use: a central server with a small agent per machine (Linux, Windows). It is the
+SKWorld build of Arkeep (Apache-2.0, https://github.com/arkeep-io/arkeep) with added features: fleet
+health, overdue alerts, an alarm for unusual backups, separate maintenance keys, destination tests, a
+restore wizard with dry run, file versions, server self-backup with a recovery kit, scoped API tokens,
+/llms.txt and OpenAPI. The server holds every repository password, encrypted with one key.
+Planned there, not shipped: automatic restore tests.
 
 ## Links
 
 - [Live site](https://skbackup.skworld.io)
 - [Documentation](https://skbackup.skworld.io/docs.html)
 - [Source code (SKStacks role)](https://github.com/smilinTux/skstacks/tree/main/v1/ansible/optional/skbackup)
+- [Fleet dashboard: source and docs](https://github.com/smilinTux/arkeep/tree/sk/release-8)
 - [Backup and retention standard](https://github.com/smilinTux/sk-standards/blob/main/standards/BACKUP_AND_RETENTION_STANDARD.md)
 
 ## About smilinTux

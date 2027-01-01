@@ -104,7 +104,7 @@ file fetches from `raw.githubusercontent.com`.
 - VERSION_LIFECYCLE phase: Shared (static site), no SemVer; `CHANGELOG.md` is dated.
 
 <!-- docs-evidence
-verified: 2026-12-02
+verified: 2026-12-31
 checks:
   - name: CNAME names the documented domain
     run: test "$(cat CNAME)" = "skbackup.skworld.io"
@@ -114,6 +114,8 @@ checks:
     run: for j in diagrams/*.json; do test -f "${j%.json}.html" || exit 1; done
   - name: docs viewer points at the documented source
     run: grep -q 'const REPO        = "smilinTux/skstacks"' docs.html && grep -q 'v1/ansible/optional/skbackup' docs.html
+  - name: every image the page shows exists
+    run: for f in $(grep -oE 'src="img/[^"]+' index.html | cut -d'"' -f2); do test -f "$f" || exit 1; done
   - name: no em or en dashes in authored files
     run: ! grep -rIl -e "$(printf '\xe2\x80\x94')" -e "$(printf '\xe2\x80\x93')" --exclude-dir=.git --exclude-dir=.sk-standards --exclude='*.architecture.html' --exclude='*.dataflow.html' --exclude='*.workflow.html' .
 -->

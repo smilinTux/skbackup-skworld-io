@@ -7,6 +7,8 @@ The static product site for skbackup at https://skbackup.skworld.io, served by G
 
 - The skbackup code and docs live in `smilinTux/skstacks` under `v1/ansible/optional/skbackup/`.
   Read them (on `origin/main`) before changing any claim. This repo never copies them.
+- The fleet dashboard is `smilinTux/arkeep`, newest `sk/release-N` branch, `docs/skbackup/`. Its
+  screenshots here are copies from `docs/skbackup/images/` and come from a demo.
 - Every claim on the page is backed by that code, the `BACKUP_AND_RETENTION_STANDARD` in
   `smilinTux/sk-standards`, or is labelled "Documented pattern" or "Planned, not shipped".
 - `diagrams/*.html` are generated from `diagrams/*.json` by pinned Archify v3.2.0. Regenerate,
